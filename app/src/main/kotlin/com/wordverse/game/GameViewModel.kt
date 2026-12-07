@@ -12,16 +12,17 @@ import com.wordverse.engine.Mode
 import com.wordverse.engine.Rejection
 import com.wordverse.engine.Status
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 
 enum class Screen(val title: String) {
     WELCOME("Welcome"), HOME("Home"), ADVENTURE("Adventure Map"), GAME("Game"), DAILY("Daily Challenge"),
@@ -29,6 +30,12 @@ enum class Screen(val title: String) {
     SHOP("Coin Shop"), PLUS("WordVerse Plus"), LEADERBOARD("Leaderboard"), ACHIEVEMENTS("Achievements"),
     PROFILE("Player Profile"), SETTINGS("Settings"), HELP("Privacy & support")
 }
+
+data class WinCelebration(
+    val leveledUpTo: Int? = null,
+    val unlockedChapter: Int? = null
+)
+
 data class GameUi(
     val ready: Boolean = false,
     val screen: Screen = Screen.HOME,
@@ -37,7 +44,9 @@ data class GameUi(
     val game: LoadedGame? = null,
     val busy: Boolean = false,
     val message: String? = null,
-    val loadFailed: Boolean = false
+    val loadFailed: Boolean = false,
+    val shakeNonce: Long = 0L,
+    val celebration: WinCelebration? = null
 )
 
 class GameViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
@@ -46,8 +55,10 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
     private val preferences = Preferences(application)
     private val model = MutableStateFlow(GameUi())
     val ui: StateFlow<GameUi> = model
-    private val events = MutableSharedFlow<Event>(extraBufferCapacity = 4)
-    val feedback: SharedFlow<Event> = events
+    private val signalSeq = AtomicLong(0L)
+    private val events = MutableSharedFlow<FeedbackSignal>(extraBufferCapacity = 16)
+    val feedback: SharedFlow<FeedbackSignal> = events
+
     private data class PendingMove(val sessionId: String, val screen: Screen, val action: Action)
     private val pending = ArrayDeque<PendingMove>()
 
@@ -55,11 +66,15 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
         viewModelScope.launch {
             try {
                 preferences.state.collect { settings -> model.value = model.value.copy(settings = settings) }
-            } catch (error: IOException) {
+            } catch (_: IOException) {
                 model.value = model.value.copy(message = "Could not read settings.")
             }
         }
         initialize()
+    }
+
+    fun signal(cue: FeedbackCue) {
+        events.tryEmit(FeedbackSignal(signalSeq.incrementAndGet(), cue))
     }
 
     fun initialize() = perform {
@@ -72,17 +87,24 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
             destination in listOf(Screen.GAME, Screen.HINT, Screen.RESULT) && game == null -> Screen.HOME
             else -> destination ?: Screen.HOME
         }
-        model.value = model.value.copy(ready = true, loadFailed = false, screen = initial, game = game,
-            snapshot = snapshot, settings = settings)
+        model.value = model.value.copy(
+            ready = true, loadFailed = false, screen = initial, game = game,
+            snapshot = snapshot, settings = settings
+        )
     }
 
     fun navigate(screen: Screen) {
         saved["screen"] = screen.name
-        model.value = model.value.copy(screen = screen, message = null)
+        model.value = model.value.copy(
+            screen = screen,
+            message = null,
+            celebration = if (screen == Screen.RESULT) model.value.celebration else null
+        )
     }
 
     fun welcome() = perform {
         preferences.welcome(1)
+        signal(FeedbackCue.UI_POP)
         navigate(Screen.HOME)
     }
 
@@ -104,8 +126,10 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
     fun adventure(level: Int) = perform {
         require(level in 1..Catalog.campaignSize)
         val unlocked = nextAdventure(model.value.snapshot.results)
-        if (level <= unlocked) start(RunKind.ADVENTURE, "adventure/v1", level, Catalog.campaignMode(level),
-            17_820L + level * 73)
+        if (level <= unlocked) start(
+            RunKind.ADVENTURE, "adventure/v1", level, Catalog.campaignMode(level),
+            17_820L + level * 73
+        )
     }
 
     fun daily() = perform {
@@ -157,30 +181,60 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
     }
 
     private suspend fun applyMove(old: LoadedGame, move: PendingMove) {
-        val action = move.action
-        val commit = store.apply(old.record.id, old.record.revision, action)
-        model.value = model.value.copy(game = commit.game, snapshot = store.snapshot())
+        val oldSnapshot = model.value.snapshot
+        val oldLevel = OfflineCoach.playerLevel(oldSnapshot.results)
+        val oldAdventure = nextAdventure(oldSnapshot.results)
+
+        val commit = store.apply(old.record.id, old.record.revision, move.action)
+        val newSnapshot = store.snapshot()
+        val newLevel = OfflineCoach.playerLevel(newSnapshot.results)
+        val newAdventure = nextAdventure(newSnapshot.results)
+
         val event = commit.reduction?.event
+        val rejection = commit.reduction?.rejection
+
+        val celebration = if (event == Event.WON) {
+            val chapterUnlocked = if (newAdventure > oldAdventure && (newAdventure - 1) % 5 == 0) {
+                (newAdventure - 1) / 5 + 1
+            } else null
+            val levelUp = if (newLevel > oldLevel) newLevel else null
+            if (levelUp != null || chapterUnlocked != null) WinCelebration(levelUp, chapterUnlocked) else null
+        } else null
+
+        val shouldShake = event == Event.INCORRECT || rejection == Rejection.INVALID
+        model.value = model.value.copy(
+            game = commit.game,
+            snapshot = newSnapshot,
+            shakeNonce = if (shouldShake) model.value.shakeNonce + 1 else model.value.shakeNonce,
+            celebration = celebration ?: model.value.celebration
+        )
+
         if (model.value.screen == move.screen) {
             if (event == Event.WON || event == Event.LOST) navigate(Screen.RESULT)
             else if (event == Event.HINT) navigate(Screen.GAME)
         }
-        val rejection = commit.reduction?.rejection
-        model.value = model.value.copy(message = commit.notice ?: when (rejection) {
-            Rejection.INVALID -> if (old.puzzle.mode == Mode.GUESS) "This word is outside the starter dictionary." else "That selection does not match."
-            Rejection.REPEATED -> "You already tried that."
-            Rejection.INCOMPLETE -> "Finish the selection first."
-            Rejection.TERMINAL -> "This puzzle has ended."
-            Rejection.NO_HINT -> "All available clues for this puzzle have been revealed."
-            null -> when (event) {
-                Event.INCORRECT -> if (old.puzzle.mode == Mode.CROSSWORD) "Some letters are missing or incorrect." else "These words do not form a group."
-                Event.BONUS -> if (commit.game.state.bonus.size <= 5 && old.record.kind != RunKind.DAILY.name)
-                    "Bonus word discovered" else "Extra word discovered"
-                else -> null
+
+        model.value = model.value.copy(
+            message = commit.notice ?: when (rejection) {
+                Rejection.INVALID -> if (old.puzzle.mode == Mode.GUESS) "This word is outside the starter dictionary." else "That selection does not match."
+                Rejection.REPEATED -> "You already tried that."
+                Rejection.INCOMPLETE -> "Finish the selection first."
+                Rejection.TERMINAL -> "This puzzle has ended."
+                Rejection.NO_HINT -> "All available clues for this puzzle have been revealed."
+                null -> when (event) {
+                    Event.INCORRECT -> if (old.puzzle.mode == Mode.CROSSWORD) "Some letters are missing or incorrect." else "These words do not form a group."
+                    Event.BONUS -> if (commit.game.state.bonus.size <= 5 && old.record.kind != RunKind.DAILY.name)
+                        "Bonus word discovered" else "Extra word discovered"
+                    else -> null
+                }
             }
-        })
-        if (event != null) events.tryEmit(event)
-        else if (rejection == Rejection.INVALID) events.tryEmit(Event.INCORRECT)
+        )
+
+        when {
+            celebration?.leveledUpTo != null -> signal(FeedbackCue.LEVEL_UP)
+            event != null -> signal(event.toCue())
+            rejection == Rejection.INVALID || rejection == Rejection.INCOMPLETE -> signal(FeedbackCue.WORD_INCORRECT)
+        }
     }
 
     fun adEarned(id: String) {
@@ -189,6 +243,7 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
             try {
                 store.grantConfirmedTestAd(id)
                 model.value = model.value.copy(snapshot = store.snapshot(), message = "Test ad reward credited.")
+                signal(FeedbackCue.WORD_BONUS)
             } catch (_: SQLiteException) {
                 model.value = model.value.copy(message = "Could not save the test ad reward.")
             }
@@ -201,7 +256,7 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
 
     private suspend fun open(game: LoadedGame) {
         saved["session"] = game.record.id
-        model.value = model.value.copy(game = game, snapshot = store.snapshot())
+        model.value = model.value.copy(game = game, snapshot = store.snapshot(), celebration = null)
         navigate(if (game.state.status == Status.ACTIVE) Screen.GAME else Screen.RESULT)
     }
 
@@ -238,14 +293,17 @@ class GameViewModel(application: Application, private val saved: SavedStateHandl
         model.value = model.value.copy(message = message, loadFailed = !model.value.ready)
     }
 }
+
 private suspend fun <T> kotlinx.coroutines.flow.Flow<T>.firstValue() = first()
 fun today(): LocalDate = LocalDate.now(ZoneOffset.UTC)
 fun nextSlot(results: List<SavedResult>, run: String): Int =
     (0 until Mode.entries.size).firstOrNull { slot -> results.none { it.runId == run && it.slot == slot } }
         ?: Mode.entries.size
+
 fun nextAdventure(results: List<SavedResult>): Int =
     (1..Catalog.campaignSize).firstOrNull { slot -> results.none { it.runId == "adventure/v1" && it.slot == slot } }
         ?: Catalog.campaignSize
+
 fun streak(results: List<SavedResult>, date: LocalDate = today()): Int {
     val days = results.filter { it.kind == RunKind.DAILY.name }.groupingBy { it.runId }.eachCount()
         .filterValues { it == Mode.entries.size }.keys
@@ -257,4 +315,3 @@ fun streak(results: List<SavedResult>, date: LocalDate = today()): Int {
     }
     return length
 }
-

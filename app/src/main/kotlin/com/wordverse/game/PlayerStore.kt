@@ -177,11 +177,16 @@ data class PlayerSettings(
     val sound: Boolean = true,
     val haptics: Boolean = true,
     val reducedMotion: Boolean = false,
-    val name: String = "Explorer"
+    val name: String = "Explorer",
+    val lightMode: Boolean = false
 )
 
 enum class Preference(val title: String) {
-    MUSIC("Music"), SOUND("Sound effects"), HAPTICS("Haptic feedback"), MOTION("Reduced motion")
+    MUSIC("Music"),
+    SOUND("Sound effects"),
+    HAPTICS("Haptic feedback"),
+    MOTION("Reduced motion"),
+    LIGHT_THEME("Sunlit parchment theme")
 }
 
 private val Context.wordVersePreferences by preferencesDataStore("player_settings")
@@ -192,9 +197,15 @@ class Preferences(context: Context) {
     private val name = stringPreferencesKey("name")
     private val toggles = Preference.entries.associateWith { booleanPreferencesKey(it.name) }
     val state = store.data.map { data ->
-        PlayerSettings(data[onboarding] ?: 0, data[toggles.getValue(Preference.MUSIC)] ?: true,
-            data[toggles.getValue(Preference.SOUND)] ?: true, data[toggles.getValue(Preference.HAPTICS)] ?: true,
-            data[toggles.getValue(Preference.MOTION)] ?: false, data[name] ?: "Explorer")
+        PlayerSettings(
+            onboarding = data[onboarding] ?: 0,
+            music = data[toggles.getValue(Preference.MUSIC)] ?: true,
+            sound = data[toggles.getValue(Preference.SOUND)] ?: true,
+            haptics = data[toggles.getValue(Preference.HAPTICS)] ?: true,
+            reducedMotion = data[toggles.getValue(Preference.MOTION)] ?: false,
+            name = data[name] ?: "Explorer",
+            lightMode = data[toggles.getValue(Preference.LIGHT_THEME)] ?: false
+        )
     }
     suspend fun welcome(version: Int) { store.edit { it[onboarding] = version } }
     suspend fun rename(value: String) { store.edit { it[name] = value.trim().take(24).ifBlank { "Explorer" } } }

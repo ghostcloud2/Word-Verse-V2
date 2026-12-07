@@ -45,6 +45,11 @@ android {
         }
     }
     buildFeatures { compose = true; buildConfig = true }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -76,6 +81,11 @@ dependencies {
     add("debugImplementation", libs.ump)
     add("debugImplementation", libs.compose.tooling)
     add("debugImplementation", libs.compose.test.manifest)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.test.core)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.test)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.android.test)

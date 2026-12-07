@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
     private val device: UiAutomation get() = InstrumentationRegistry.getInstrumentation().uiAutomation
-    private val appId = "com.wordverse.game.local"
+    private val appId = "com.wordverse.game"
 
     @Test fun onboardingAndPuzzleNavigation() {
         ActivityScenario.launch(MainActivity::class.java).use {

@@ -7,18 +7,34 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +47,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.wordverse.engine.*
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private val model: GameViewModel by viewModels()
@@ -65,7 +82,7 @@ class MainActivity : ComponentActivity() {
                     model.feedback.collect { feedback.play(it, settings, view) }
                 }
             }
-            WordVerseTheme {
+            WordVerseTheme(ui.settings) {
                 WordVerse(ui, model, ads, adOffer::watch, adOffer::privacyOptions, store, cloud)
             }
         }
@@ -79,21 +96,38 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun WordVerseTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = darkColorScheme(
+private fun WordVerseTheme(settings: PlayerSettings = PlayerSettings(), content: @Composable () -> Unit) {
+    val scheme = if (settings.lightMode) {
+        lightColorScheme(
+            primary = GoldDark, onPrimary = Cream, background = Parchment, onBackground = Ink,
+            surface = Cream, onSurface = Ink, secondary = Teal, onSecondary = Cream, error = Color(0xFFB3261E)
+        )
+    } else {
+        darkColorScheme(
             primary = Gold, onPrimary = Ink, background = Ink, onBackground = Cream,
             surface = Teal, onSurface = Cream, secondary = Mist, onSecondary = Ink, error = Color(0xFFFFABAB)
-        ),
-        typography = WordVerseTypography,
-        content = content
-    )
+        )
+    }
+    CompositionLocalProvider(
+        LocalReducedMotion provides settings.reducedMotion,
+        LocalLightTheme provides settings.lightMode
+    ) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = WordVerseTypography,
+            content = content
+        )
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WordVerse(
     ui: GameUi, model: GameViewModel, ads: AdState, watch: () -> Unit, privacy: () -> Unit, storefront: Storefront, cloud: CloudStore
 ) {
+    val reduced = LocalReducedMotion.current
+    var showCoachSheet by rememberSaveable { mutableStateOf(false) }
+
     val world = when {
         ui.screen == Screen.WELCOME -> 2
         ui.screen in listOf(Screen.GAME, Screen.HINT, Screen.RESULT) -> when (ui.game?.puzzle?.mode) {
@@ -130,7 +164,7 @@ private fun WordVerse(
     Box(Modifier.fillMaxSize().background(Ink)) {
         Landscape(Modifier.matchParentSize(), world)
         Column(
-            Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth()
+            Modifier.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .imePadding()
                 .padding(horizontal = 14.dp)
@@ -147,12 +181,12 @@ private fun WordVerse(
 
             if (ui.screen != Screen.WELCOME && ui.screen != Screen.HOME) {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp),
+                    Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    CircleIconButton(onClick = back, description = "Back", size = 44.dp) {
-                        Text("←", color = GoldLight, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    CircleIconButton(onClick = back, description = "Back", size = 42.dp, modifier = Modifier.testTag("back_button")) {
+                        Text("←", color = GoldLight, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
                     }
                     Text(
                         "WordVerse",
@@ -161,7 +195,7 @@ private fun WordVerse(
                         textAlign = TextAlign.Center,
                         fontFamily = PlayfairFont,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp
+                        fontSize = 21.sp
                     )
                     CoinPill(ui.snapshot.balance, onClick = { model.navigate(Screen.SHOP) })
                 }
@@ -173,40 +207,59 @@ private fun WordVerse(
                     color = Cream,
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
                     modifier = Modifier.fillMaxWidth()
                         .padding(vertical = 2.dp)
                         .background(Navy.copy(alpha = 0.92f), CardShape)
                         .border(1.dp, Gold.copy(alpha = 0.7f), CardShape)
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
 
-            key(ui.screen) {
-                when (ui.screen) {
-                    Screen.ADVENTURE -> Column(Modifier.weight(1f)) { AdventureMapScreen(ui, model::adventure) }
+            AnimatedContent(
+                targetState = ui.screen,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                transitionSpec = {
+                    if (reduced) fadeIn(snap()) togetherWith fadeOut(snap())
+                    else (fadeIn(tween(180)) + scaleIn(initialScale = 0.97f, animationSpec = tween(180))) togetherWith fadeOut(tween(120))
+                },
+                label = "screenTransition"
+            ) { screen ->
+                when (screen) {
+                    Screen.ADVENTURE -> Column(Modifier.fillMaxSize()) { AdventureMapScreen(ui, model::adventure) }
+                    Screen.GAME -> Box(
+                        Modifier.fillMaxSize()
+                            .navigationBarsPadding()
+                            .padding(vertical = 4.dp)
+                    ) {
+                        ui.game?.let { game ->
+                            PlayBoard(
+                                game = game,
+                                settings = ui.settings,
+                                subtitleText = subtitle(game.record),
+                                shakeNonce = ui.shakeNonce,
+                                onAction = model::action,
+                                onCue = model::signal,
+                                onLength = { model.practice(Mode.GUESS, it) },
+                                onCoach = { showCoachSheet = true },
+                                onModeSwitch = if (game.record.kind == RunKind.PRACTICE.name) {
+                                    { targetMode -> model.practice(targetMode) }
+                                } else null
+                            )
+                        }
+                    }
                     else -> Column(
-                        Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        Modifier.fillMaxSize()
+                            .verticalScroll(rememberScrollState())
                             .then(if (!showBottomBar) Modifier.navigationBarsPadding() else Modifier)
                             .padding(vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(9.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        when (ui.screen) {
+                        when (screen) {
                             Screen.WELCOME -> WelcomeScreen(model::welcome)
                             Screen.HOME -> HomeDashboard(ui, model)
-                            Screen.GAME -> ui.game?.let { game ->
-                                PlayBoard(
-                                    game = game,
-                                    settings = ui.settings,
-                                    subtitleText = subtitle(game.record),
-                                    onAction = model::action,
-                                    onLength = { model.practice(Mode.GUESS, it) },
-                                    onModeSwitch = if (game.record.kind == RunKind.PRACTICE.name) {
-                                        { targetMode -> model.practice(targetMode) }
-                                    } else null
-                                )
-                            }
                             Screen.HINT -> Hints(ui, model)
                             Screen.RESULT -> ResultScreen(ui, model)
                             Screen.DAILY, Screen.MARATHON -> Challenge(ui, model)
@@ -218,7 +271,7 @@ private fun WordVerse(
                             Screen.ADS -> Ads(ads, watch)
                             Screen.LEADERBOARD -> Leaderboard(ui)
                             Screen.HELP -> Help()
-                            Screen.ADVENTURE -> Unit
+                            Screen.ADVENTURE, Screen.GAME -> Unit
                         }
                     }
                 }
@@ -226,6 +279,34 @@ private fun WordVerse(
 
             if (showBottomBar) {
                 BottomNavBar(ui.screen, model::navigate)
+            }
+        }
+    }
+
+    if (showCoachSheet && ui.game != null) {
+        val game = ui.game!!
+        val tip = remember(game) { OfflineCoach.analyzeBoard(game) }
+        val hintEligible = remember(game) { Engine.reduce(game.puzzle, game.state, Action.Hint).event == Event.HINT }
+        ModalBottomSheet(
+            onDismissRequest = { showCoachSheet = false },
+            containerColor = DeepTeal,
+            contentColor = Cream
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                WordVerseHeaderBanner("Offline Coach", game.puzzle.mode.label, Violet)
+                Panel(tip.headline, tip.detail, "✦", Navy)
+                if (hintEligible) {
+                    ActionButton(
+                        title = "Reveal Hint (${Economy.hint} coins)",
+                        onClick = { showCoachSheet = false; model.action(Action.Hint) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                ActionButton("Back to puzzle", { showCoachSheet = false }, Modifier.fillMaxWidth(), primary = false)
             }
         }
     }
@@ -238,6 +319,35 @@ private fun Challenge(ui: GameUi, model: GameViewModel) {
     val slot = nextSlot(ui.snapshot.results, run)
     WordVerseHeaderBanner(ui.screen.title, if (daily) "${today()} UTC · Offline practice" else "Five puzzles. One adventure.", Berry)
     if (daily) Panel("${streak(ui.snapshot.results)} day streak", "Complete all five today to continue your streak.", "★", Berry)
+
+    // Connected 5-stage progress ribbon
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Mode.entries.forEachIndexed { idx, _ ->
+            val stateColor = when {
+                idx < slot -> EmeraldBright
+                idx == slot -> Gold
+                else -> Color(0xFF2B3A4E)
+            }
+            Box(
+                Modifier.weight(1f).height(34.dp)
+                    .background(stateColor, PillShape)
+                    .border(1.5.dp, if (idx <= slot) Cream else SlateTile, PillShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    if (idx < slot) "✓" else "${idx + 1}",
+                    color = if (idx == slot) Ink else Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp
+                )
+            }
+        }
+    }
+
     Mode.entries.forEachIndexed { index, mode ->
         Panel(
             mode.label,
@@ -264,16 +374,66 @@ private fun ResultScreen(ui: GameUi, model: GameViewModel) {
     val game = ui.game ?: return
     val won = game.state.status == Status.WON
     val result = Engine.result(game.puzzle, game.state)
+    val reduced = LocalReducedMotion.current
+    val streakDays = streak(ui.snapshot.results)
+
     WordVerseHeaderBanner(if (won) "Level Complete!" else "Puzzle ended", game.puzzle.mode.label, if (won) Grass else Berry)
     if (won) {
-        Panel("★".repeat(result.stars), "${result.words} words solved", "✓", Grass)
+        // Sequential animated star reveal
+        Row(
+            Modifier.padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            repeat(3) { idx ->
+                val earned = idx < result.stars
+                val starScale = remember(game.record.id, idx) { Animatable(if (reduced) 1f else 0.2f) }
+                LaunchedEffect(game.record.id, idx) {
+                    if (!reduced) {
+                        delay(idx * 180L)
+                        starScale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+                    } else {
+                        starScale.snapTo(1f)
+                    }
+                }
+                Box(
+                    Modifier.size(56.dp)
+                        .graphicsLayer { scaleX = starScale.value; scaleY = starScale.value }
+                        .shadow(if (earned) 10.dp else 2.dp, CircleShape)
+                        .background(
+                            Brush.verticalGradient(
+                                if (earned) listOf(GoldLight, Gold, GoldDark) else listOf(Color(0xFF313B4D), Color(0xFF1D2430))
+                            ),
+                            CircleShape
+                        )
+                        .border(2.dp, if (earned) Cream else SlateTile, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("★", color = if (earned) Color(0xFF5A3700) else Mist.copy(alpha = 0.3f), fontSize = 28.sp)
+                }
+            }
+        }
+
+        ui.celebration?.let { cel ->
+            val title = buildString {
+                cel.leveledUpTo?.let { append("Level $it Reached! ") }
+                cel.unlockedChapter?.let { append("Chapter $it Unlocked!") }
+            }.trim()
+            if (title.isNotEmpty()) {
+                Panel(title, "Milestone celebration", "✦", Violet)
+            }
+        }
+
+        val animatedCoins by animateIntAsState(game.coins, if (reduced) snap() else tween(500), label = "rewardCoins")
+        val animatedXp by animateIntAsState(result.xp, if (reduced) snap() else tween(500), label = "rewardXp")
+        Panel("${result.words} words solved", OfflineCoach.encouragementForWin(result, streakDays), "✓", Grass)
         Panel(
-            if (game.coins > 0) "+${game.coins} coins" else "0 coins earned",
+            if (game.coins > 0) "+$animatedCoins coins" else "0 coins earned",
             if (game.coins > 0) "Saved to your wallet" else "First clears award coins in eligible modes",
             "◉",
             Navy
         )
-        Panel("${result.xp} XP", "Puzzle score", "✦")
+        Panel("+$animatedXp XP", "Total XP: ${ui.snapshot.results.sumOf { it.xp }}", "✦")
     } else {
         when (val puzzle = game.puzzle) {
             is Puzzle.Guess -> Panel("The word was ${puzzle.answer}")
@@ -288,6 +448,7 @@ private fun ResultScreen(ui: GameUi, model: GameViewModel) {
 @Composable
 private fun Hints(ui: GameUi, model: GameViewModel) {
     val game = ui.game ?: return
+    val tip = remember(game) { OfflineCoach.analyzeBoard(game) }
     val effect = when (game.puzzle.mode) {
         Mode.CONNECT, Mode.CROSSWORD -> "Reveal one letter"
         Mode.GUESS -> "Reveal a letter and its position"
@@ -296,6 +457,7 @@ private fun Hints(ui: GameUi, model: GameViewModel) {
     }
     val eligible = Engine.reduce(game.puzzle, game.state, Action.Hint).event == Event.HINT
     WordVerseHeaderBanner("Need a Hint?", "Choose a little help", Violet)
+    Panel("Offline Coach · ${tip.headline}", tip.detail, "✦", Navy)
     Panel(
         effect,
         if (eligible) "${Economy.hint} coins" else "No further hint is available",
@@ -337,11 +499,14 @@ private fun Profile(ui: GameUi, model: GameViewModel) {
     var name by rememberSaveable { mutableStateOf(ui.settings.name) }
     val results = ui.snapshot.results
     val xp = results.sumOf { it.xp.toLong() }
+    val coach = remember(results) { OfflineCoach.recommendPractice(results, streak(results)) }
     WordVerseHeaderBanner("Player Profile", "${ui.settings.name} · Level ${1 + xp / 100}", Violet)
     Panel("Puzzles solved", results.size.toString(), "✓")
     Panel("Words discovered", results.sumOf { it.words }.toString(), "W", Navy)
     Panel("Current streak", "${streak(results)} days", "★")
     Panel("Total XP", xp.toString(), "✦", Navy)
+    Panel("Recommended mode", "${coach.title} · ${coach.reason}", "▶", Grass,
+        onClick = { model.practice(coach.mode, if (coach.mode == Mode.GUESS) coach.suggestedGuessLength else 5) })
     ActionButton("Edit profile", { name = ui.settings.name; editing = true }, Modifier.fillMaxWidth())
     ActionButton("Achievements", { model.navigate(Screen.ACHIEVEMENTS) }, Modifier.fillMaxWidth(), primary = false)
     ActionButton("Settings", { model.navigate(Screen.SETTINGS) }, Modifier.fillMaxWidth(), primary = false)
@@ -357,7 +522,13 @@ private fun Profile(ui: GameUi, model: GameViewModel) {
 @Composable
 private fun Settings(ui: GameUi, model: GameViewModel, ads: AdState, privacy: () -> Unit) {
     WordVerseHeaderBanner("Settings", "Make WordVerse yours", Teal)
-    val values = listOf(ui.settings.music, ui.settings.sound, ui.settings.haptics, ui.settings.reducedMotion)
+    val values = listOf(
+        ui.settings.music,
+        ui.settings.sound,
+        ui.settings.haptics,
+        ui.settings.reducedMotion,
+        ui.settings.lightMode
+    )
     Preference.entries.forEachIndexed { index, preference ->
         val active = values[index]
         Panel(
@@ -368,7 +539,7 @@ private fun Settings(ui: GameUi, model: GameViewModel, ads: AdState, privacy: ()
         )
     }
     Panel("Language", "English", "EN")
-    Panel("Privacy & support", "Local data and how to play", "?", onClick = { model.navigate(Screen.HELP) })
+    Panel("Privacy & support", "Offline saves and how to play", "?", onClick = { model.navigate(Screen.HELP) })
     if (ads.showPrivacy) ActionButton("Ad privacy options", privacy, Modifier.fillMaxWidth())
     ActionButton("Replay introduction", { model.navigate(Screen.WELCOME) }, Modifier.fillMaxWidth(), primary = false)
 }
@@ -386,7 +557,7 @@ private fun Shop(model: GameViewModel, shop: Storefront, cloud: CloudStore) {
         } else {
             ActionButton("Sign in with Google", cloud::signIn, Modifier.fillMaxWidth(), !shop.busy)
         }
-    } else Panel("Purchases unavailable", shop.message)
+    } else Panel("Offline Wallet Mode", "Earn coins by completing puzzles and discovering bonus words.")
     if (BuildConfig.DEBUG) Panel(
         "Optional test video",
         "Test mode · 50 local coins",
@@ -420,15 +591,15 @@ private fun Leaderboard(ui: GameUi) {
     val groups = ui.snapshot.results.filter { it.kind == RunKind.MARATHON.name }.groupBy { it.runId }
     val best = groups.values.filter { it.size == 5 }.maxOfOrNull { result -> result.sumOf { it.xp } }
     Panel("Your best marathon", best?.let { "$it XP" } ?: "Complete all five stages to set a record.")
-    Panel("Online rankings unavailable", "Ranked scores require server verification.")
+    Panel("Offline records", "All scores are computed and saved locally on this device.")
 }
 
 @Composable
 private fun Help() {
     WordVerseHeaderBanner("Privacy & support", null, Teal)
     Panel("Local guest profile", "This build saves your puzzles, preferences and coins on this device. Clearing app storage removes them.")
-    Panel("Play offline", "The five starter modes, adventure, local daily challenge and marathon work without a cloud account.")
-    Panel("Help with puzzles", "Use the hint menu during a puzzle. For swipe puzzles, you can also tap the tiles.")
+    Panel("Play offline", "All five modes, adventure, daily challenge, marathon and coaching run 100% offline.")
+    Panel("Help with puzzles", "Tap Tip during any puzzle for local strategy, or use Hint to reveal a clue.")
 }
 
 private fun subtitle(record: SavedGame): String = when (record.kind) {
