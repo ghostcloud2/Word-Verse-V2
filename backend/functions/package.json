@@ -1,0 +1,25 @@
+{
+  "name": "wordverse-functions",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/economy.test.mjs",
+    "test:rules": "node --test test/firestore.test.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "13.6.0",
+    "firebase-functions": "6.6.0",
+    "google-auth-library": "10.4.2"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "@types/node": "22.15.30",
+    "firebase": "11.10.0",
+    "typescript": "5.9.3"
+  }
+}

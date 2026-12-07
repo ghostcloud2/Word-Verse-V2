@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.WordVerse" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0C1924</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.WordVerse.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0C1924</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/wordverse_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.WordVerse</item>
+    </style>
+</resources>

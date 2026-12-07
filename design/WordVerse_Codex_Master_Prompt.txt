@@ -1,0 +1,718 @@
+WORDVERSE — NATIVE ANDROID MASTER BUILD PROMPT
+Version 1.0 | 7 December 2026
+90 logical sections / plain text (not fixed printed pagination)
+Owner: project owner | Target: Codex coding agent
+
+HOW TO USE: Extract WordVerse_20_Designs.zip into the repository, place this file at the root, open Codex in that repository, and instruct it to read this entire file and execute it in order. Provide Android SDK/JDK or a suitable build environment. Never paste production secrets into the prompt.
+
+CONTENTS
+01. Mission and operating contract
+02. Product scope and release priorities
+03. Repository discovery and execution sequence
+04. Native architecture and versions
+05. Module boundaries and dependency direction
+06. Build variants and configuration
+07. Design reference ingestion and asset rights
+08. Visual system and responsive rules
+09. Screen reference: Splash
+10. Screen reference: Onboarding
+11. Screen reference: Home
+12. Screen reference: Adventure
+13. Screen reference: Word Connect
+14. Screen reference: Word Guess
+15. Screen reference: Word Search
+16. Screen reference: Crossword
+17. Screen reference: Word Connections
+18. Screen reference: Daily challenge
+19. Screen reference: Marathon
+20. Screen reference: Completion
+21. Screen reference: Hints
+22. Screen reference: Rewarded ads
+23. Screen reference: Coin shop
+24. Screen reference: Premium
+25. Screen reference: Leaderboard
+26. Screen reference: Achievements
+27. Screen reference: Profile
+28. Screen reference: Settings
+29. Navigation and state restoration
+30. Shared puzzle engine contracts
+31. Dictionary and licensed content
+32. Word Connect generation and interaction
+33. Word Guess scoring and generation
+34. Word Search construction and selection
+35. Crossword generation and solving
+36. Word Connections validation and editorial fairness
+37. Generation pipeline and scalable content
+38. Progression, difficulty and adventure
+39. Daily challenge, streak and calendar
+40. Marathon and fair leaderboard
+41. Local persistence schema and migrations
+42. Offline-first sync and conflict rules
+43. Authentication and account lifecycle
+44. Firestore design and rules
+45. Cloud Functions API and reliability
+46. Coin ledger and economy invariants
+47. Hint system and anti-frustration
+48. AdMob integration architecture
+49. Rewarded ads lifecycle and server verification
+50. Interstitial ads and player experience
+51. Consent, privacy and age considerations
+52. Google Play Billing product catalog
+53. Purchase verification and entitlement lifecycle
+54. Shop and premium user experience
+55. Audio production and asset pipeline
+56. Haptics and synchronized feedback engine
+57. Animation and motion system
+58. Performance budgets and rendering
+59. Accessibility and localization
+60. Analytics, crash reports and remote configuration
+61. Admin and content operations
+62. Security threat model
+63. Error handling, logging and debugging
+64. Unit and property testing
+65. Integration and instrumentation tests
+66. CI, build reproducibility and dependency hygiene
+67. Google Play release preparation
+68. Owner setup: Firebase and Google services
+69. Owner setup: AdMob and billing
+70. Release acceptance and final handoff
+71. Official reference register
+72. Input arbitration and gesture lifecycle
+73. Game session state machine
+74. Notifications and reminders
+75. Content download and cache integrity
+76. Asset quality and app size
+77. Timer and lifecycle correctness
+78. Result scoring and statistics
+79. Achievements and rewards catalogue
+80. Themes and cosmetic unlocks
+81. Support, FAQ and recovery
+82. Device compatibility matrix
+83. Network cost and backend budget
+84. Data retention and backup
+85. Release observability and incident response
+86. Installation and first-run smoke script
+87. Feedback cue acceptance matrix
+88. Content editorial release checklist
+89. Final owner handover and secrets audit
+90. Final Codex execution instruction
+
+============================================================================
+SECTION 01 OF 90 — MISSION AND OPERATING CONTRACT
+============================================================================
+
+Act as principal native Android engineer, game designer, backend architect, security engineer, technical artist, audio designer, accessibility specialist, QA lead and release manager. Build WordVerse from the supplied repository and 20 PNG references into a real, playable, offline-first Android game. Do not stop at a plan, UI preview, scaffold or explanation. Inspect the repository, preserve existing useful work, implement code, run commands, repair failures, and commit logical increments if repository access permits. Never invent successful tests, deployed services, credentials, screenshots or revenue. Do not claim production readiness until the gates in this document pass. If a tool or credential is missing, implement the integration and safe local alternative, document exactly what remains and continue independent work. Never publish, buy services or alter production accounts without owner approval. This specification is the source of truth over decorative reference errors. Track assumptions in docs/DECISIONS.md and work in docs/BUILD_STATUS.md. Keep user data safe and do not delete unrelated files.
+
+============================================================================
+SECTION 02 OF 90 — PRODUCT SCOPE AND RELEASE PRIORITIES
+============================================================================
+
+Deliver five complete modes: Word Connect (letter-wheel word building), Word Guess (hidden word with feedback), Word Search (grid discovery), Crossword (clue-driven intersecting grid), Word Connections (four groups of four). Provide independent endless practice and an adventure campaign, daily puzzle, marathon, coins, hints, achievements, local statistics, optional cloud account, shop, premium and privacy settings. P0 is fully playable offline core, persistence, accessibility and actual test-mode monetisation; P1 is cloud sync, validated remote content, production integration and daily/leaderboard; P2 is additional languages, social and multiplayer only after launch stability. Never let unfinished P2 functionality block P0. No gambling, cash rewards, paid random rewards or required advertisements. Default audience general, not explicitly child-directed; owner must confirm target age and compliance before release. Do not imitate competitor names, logos, copied puzzles or trade dress.
+
+============================================================================
+SECTION 03 OF 90 — REPOSITORY DISCOVERY AND EXECUTION SEQUENCE
+============================================================================
+
+Run pwd, list files, git status, inspect Gradle wrapper, SDK, Java, existing tests and asset archive. Locate WordVerse_20_Designs.zip or WordVerse_Designs; check archive entries for traversal and extract locally under design/references. Record SHA-256 and dimensions. Do not reset user changes. Create a task inventory with dependencies and gate status. Build smallest vertical slice first: home -> Word Connect -> completion -> persistent reward -> resume. Then other engines, shared UI, feedback, local economy, cloud interfaces, integrations, tests and release docs. At each phase run the relevant tests and build, record exact output and fix root causes before adding complexity. When context runs short, persist task state and next command in BUILD_STATUS.md so a subsequent Codex session can resume. Avoid asking questions for reversible defaults; document assumptions. Do not commit signing keys or generated credentials.
+
+============================================================================
+SECTION 04 OF 90 — NATIVE ARCHITECTURE AND VERSIONS
+============================================================================
+
+Use Kotlin, Jetpack Compose, Compose Canvas, Material 3, Gradle Kotlin DSL, version catalog, Hilt, Coroutines/Flow, Room, DataStore, WorkManager, Firebase Android BoM, Google Mobile Ads SDK plus UMP, Play Billing, SoundPool and Media3. Choose current stable mutually compatible versions from official documentation at build time; pin exact resolved versions, no dynamic + dependencies. Initial minSdk 26 unless dependency or audience analysis justifies another; compileSdk and targetSdk must meet current Play requirements and be verified before submission. Use supported JDK for AGP. Prefer stable API over preview. Native Android only, no web wrapper. Use TypeScript Cloud Functions, Firestore, Firebase Auth, App Check, Remote Config, Crashlytics, Analytics, optional Storage. Document rationale if using a simpler alternative. Avoid optional heavy game engine; Compose and Canvas suffice for this 2D product.
+
+============================================================================
+SECTION 05 OF 90 — MODULE BOUNDARIES AND DEPENDENCY DIRECTION
+============================================================================
+
+Suggested modules :app, :core:model, :core:designsystem, :core:database, :core:dictionary, :core:gameengine, :core:feedback, :core:network, :core:monetization, :core:testing and feature modules for home, adventure, five games, daily, marathon, shop, profile, settings. Start with fewer physical modules if build cost is high but preserve package boundaries. Pure Kotlin engines may not depend on Android UI, Firebase, ad SDK or wall clock. Domain exposes interfaces; data implements them; presentation observes immutable state. No circular dependencies. App composition root owns navigation and service wiring. Backend in backend/functions; Firestore rules/indexes and emulator config under backend. Include docs and tools for content validation. Provide fake dependencies only in test/debug source sets with visible debug labelling. Release cannot accidentally bind a fake payment or reward verifier.
+
+============================================================================
+SECTION 06 OF 90 — BUILD VARIANTS AND CONFIGURATION
+============================================================================
+
+Create localDebug (offline, no Firebase required, official test ad units or no ads), staging (test Firebase project and licensed Play testers), production release (explicit production config). If naming differs, document commands. Separate application IDs for debug/staging to avoid overwriting production. Proposed production application ID com.wordverse.game is provisional; owner must check availability before first upload. Keep google-services.json environment-specific; never bundle service account JSON. Provide example config, Gradle properties and .gitignore. Production build must fail clearly when mandatory monetisation IDs or backend configuration absent, or explicitly disable optional integration with truthful UI. Do not use production ads in debug. Use HTTPS only. Do not log credentials, tokens, raw purchase payloads or personal data.
+
+============================================================================
+SECTION 07 OF 90 — DESIGN REFERENCE INGESTION AND ASSET RIGHTS
+============================================================================
+
+Read all 20 images and create docs/DESIGN_MAPPING.md linking filenames to routes and reusable components. The first nine are illustration-led references and later mockups may be simpler; treat them as direction, not pixel-perfect canonical logic. Compare colour, typography, layout, foreground contrast, iconography and navigation. Never render a complete screenshot as a functional screen or crop buttons with baked text. Separate only clean art when feasible; otherwise make original vector shapes, gradients and independently licensed scenery. Avoid using reference letters, prices, avatar, incorrect grids or sample values as live data. Build actual Compose text, controls and semantic nodes. Record source, license, modifications, dimensions and hash in asset manifest. No third-party copyrighted soundtrack or scraped commercial art. Compress reusable backgrounds to WebP, keep references out of production APK. Provide fallback gradients for missing art.
+
+============================================================================
+SECTION 08 OF 90 — VISUAL SYSTEM AND RESPONSIVE RULES
+============================================================================
+
+Use deep teal/navy surfaces, warm gold accents, cream tiles, purple primary action and nature-themed world art. Keep game boards high contrast on opaque or translucent scrims. Define semantic tokens for surface, text, success, warning, incorrect, absent, selected and disabled. Use 4/8dp spacing, 16–24dp gutters, rounded tiles and restrained highlights; avoid excessive glow. Use readable licensed fonts or system fonts, scalable sp, touch targets >=48dp where feasible. Design portrait first but support landscape, tablets, split-screen, foldables, display cutouts and edge-to-edge insets. Use window size classes; center boards with bounded max width; on expanded screens place clues or keyboard alongside board. Respect IME and font scale, avoid clipped fixed heights. No navigation overlay covering puzzle cells. Keep core screen usable at 320dp width; verify with 200% font scale and TalkBack. Use stable layout keys and avoid excessive recomposition.
+
+============================================================================
+SECTION 09 OF 90 — SCREEN REFERENCE: SPLASH
+============================================================================
+
+Reference file: 01_splash_screen.png
+Layout: Android SplashScreen API, logo and calm forest visual; warm start should not replay a long intro.
+Behaviour: Initialize only lightweight local dependencies, route to onboarding or home; defer network/ads.
+Verification: Cold start offline, process death, no white flash; do not hold splash waiting for consent or network.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 10 OF 90 — SCREEN REFERENCE: ONBOARDING
+============================================================================
+
+Reference file: 02_onboarding.png
+Layout: Welcome, five mode introduction, Play now, optional sign-in later, skip.
+Behaviour: Persist onboarding version; settings can replay tutorial. Consent flow separate from tutorial.
+Verification: Skip and continue work; no account or ad required; back and rotation safe.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 11 OF 90 — SCREEN REFERENCE: HOME
+============================================================================
+
+Reference file: 03_home_dashboard.png
+Layout: Five distinct mode cards, coins, streak, resume, daily, adventure and bottom navigation.
+Behaviour: Read actual local progress and wallet state, no fabricated counts. Each card opens correct mode.
+Verification: All five routes accessible with screen reader; resume exact saved puzzle.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 12 OF 90 — SCREEN REFERENCE: ADVENTURE
+============================================================================
+
+Reference file: 04_adventure_map.png
+Layout: Scrollable path through forest, island, mountains, desert, garden and space; nodes indicate locked/current/completed.
+Behaviour: Use deterministic chapter manifest and unlock rules; scroll to current level; repeat levels cannot farm first rewards.
+Verification: Node ordering unique, lock requirements clear; rotation preserves scroll.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 13 OF 90 — SCREEN REFERENCE: WORD CONNECT
+============================================================================
+
+Reference file: 05_word_connect.png
+Layout: Centered crossword board, letter wheel, swipe trail, shuffle, hints and bonus word tray.
+Behaviour: Drive all tiles from engine; accessible tap-letter alternative and submit/backspace.
+Verification: Duplicate letters selectable by distinct tile ID; gestures cancel cleanly; no invalid screenshot words.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 14 OF 90 — SCREEN REFERENCE: WORD GUESS
+============================================================================
+
+Reference file: 06_word_guess.png
+Layout: Attempt grid and keyboard; difficulty selector, feedback legend and hint.
+Behaviour: Use two-pass duplicate-letter scoring and dictionary; keyboard status only improves.
+Verification: Correct feedback for repeated letters, submit requires complete valid guess; screen reader announces states.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 15 OF 90 — SCREEN REFERENCE: WORD SEARCH
+============================================================================
+
+Reference file: 07_word_search.png
+Layout: Grid, theme, word list, found highlights and optional timer.
+Behaviour: Pointer selection from start to end, 8 directions; tap-start/tap-end accessibility; grid immutable.
+Verification: Every listed word present; reversed directions work; timer pauses in background.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 16 OF 90 — SCREEN REFERENCE: CROSSWORD
+============================================================================
+
+Reference file: 08_crossword.png
+Layout: Numbered grid, active cell/entry highlight, clue panel, keyboard and checks.
+Behaviour: Tap clue selects entry; advance to next blank; crossing cells share value; explicit reveal/check.
+Verification: Numbering correct, no orphan cells, clues match answers; large font scrolls.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 17 OF 90 — SCREEN REFERENCE: WORD CONNECTIONS
+============================================================================
+
+Reference file: 09_word_connections.png
+Layout: Sixteen word tiles, mistake budget, shuffle, deselect, submit, solved group bands.
+Behaviour: Exactly four selections; wrong guesses consume one attempt only once; validate unordered set.
+Verification: No duplicate word groups; show explanation; accessible group names and mistake announcements.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 18 OF 90 — SCREEN REFERENCE: DAILY CHALLENGE
+============================================================================
+
+Reference file: 10_daily_challenge.png
+Layout: Date, five-mode checklist, reward progress and archive.
+Behaviour: Use UTC day ID for competitive challenge; locally show time zone; server validates one reward per day.
+Verification: Clock change cannot duplicate reward; offline challenge clearly marked provisional.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 19 OF 90 — SCREEN REFERENCE: MARATHON
+============================================================================
+
+Reference file: 11_word_marathon.png
+Layout: Five stages, progress, rules, timer if selected, resume and result.
+Behaviour: Persist stage, seed and elapsed time; no repeated stage reward; ranked mode excludes hints.
+Verification: Kill/restart resumes stage; abandonment and practice do not corrupt ranking.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 20 OF 90 — SCREEN REFERENCE: COMPLETION
+============================================================================
+
+Reference file: 12_level_completed.png
+Layout: Stars, XP, coins earned, next, home, optional double reward.
+Behaviour: Completion transaction is idempotent; celebrate once; ad offer is optional and truthful.
+Verification: Rapid taps, process death and sync retries never duplicate coins.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 21 OF 90 — SCREEN REFERENCE: HINTS
+============================================================================
+
+Reference file: 13_hint_system.png
+Layout: Bottom sheet showing eligible hints, cost, effect and cancel.
+Behaviour: Preview cost and valid effect; transactional debit and action persistence; no charged no-op.
+Verification: Insufficient balance displays options; cancel does not spend; offline policy respected.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 22 OF 90 — SCREEN REFERENCE: REWARDED ADS
+============================================================================
+
+Reference file: 14_rewarded_ads.png
+Layout: Explicit opt-in offer, exact reward, loading, pending and unavailable states.
+Behaviour: Only show on eligible foreground screen after consent; reward earned callback plus server verification policy.
+Verification: Dismissal, no fill, offline, late callback and double callback handled; no fake rewards.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 23 OF 90 — SCREEN REFERENCE: COIN SHOP
+============================================================================
+
+Reference file: 15_coin_shop.png
+Layout: Actual localized products, price, balance, purchase status and support link.
+Behaviour: Query Play ProductDetails, handle pending/cancel/failure; never use screenshot prices.
+Verification: Unavailable products disabled; verified purchases grant once; no debug SKU in release.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 24 OF 90 — SCREEN REFERENCE: PREMIUM
+============================================================================
+
+Reference file: 16_premium_membership.png
+Layout: Benefits, localized recurring price, billing period, renewal disclosure and manage subscription.
+Behaviour: Use current entitlement, Play purchase flow, restore/query and Play management link.
+Verification: Expiry/refund/cancellation correctly reflected; no misleading trial or lifetime claim.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 25 OF 90 — SCREEN REFERENCE: LEADERBOARD
+============================================================================
+
+Reference file: 17_leaderboard.png
+Layout: Daily/marathon ranking, own position, scope and loading/empty/offline.
+Behaviour: Server-authoritative verified scores only; pseudonyms; ties deterministic.
+Verification: No fabricated players; malicious submitted score rejected; opted-out users not shown.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 26 OF 90 — SCREEN REFERENCE: ACHIEVEMENTS
+============================================================================
+
+Reference file: 18_achievements.png
+Layout: Badge collection, earned and locked states, progress bars.
+Behaviour: Compute from persisted events; deterministic IDs; rewards only once.
+Verification: Restart and sync do not duplicate unlocks; locked descriptions accurate.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 27 OF 90 — SCREEN REFERENCE: PROFILE
+============================================================================
+
+Reference file: 19_player_profile.png
+Layout: Avatar, display name, level, mode stats, streak and account actions.
+Behaviour: Guest local account works; optional Google account linking and conflict resolution.
+Verification: No phantom stats; sign-out preserves appropriate local data; deletion path explained.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 28 OF 90 — SCREEN REFERENCE: SETTINGS
+============================================================================
+
+Reference file: 20_settings.png
+Layout: Music, SFX, vibration, reduced motion, theme, accessibility, privacy, support and version.
+Behaviour: DataStore persists immediately; preview feedback only if enabled; UMP privacy options when required.
+Verification: All toggles actually affect services; settings survive restart; account deletion and privacy links function.
+Implement a named route, a state holder where appropriate and reusable components. Provide loading, empty, error and offline variants only where applicable; never use a spinner without a way out. Add Compose previews with clearly labelled sample data and at least one navigation or interaction test. Preserve safe insets and keyboard access; screenshot compare against the design direction, not its fictional numbers.
+
+============================================================================
+SECTION 29 OF 90 — NAVIGATION AND STATE RESTORATION
+============================================================================
+
+Use typed routes with identifiers rather than passing entire puzzles. Single source of truth for selected mode, session ID, result ID and deep link. Navigation should not duplicate destinations when tapped quickly; use appropriate singleTop/popUpTo behavior. Back from active game asks only if progress would be lost; otherwise save and return. Avoid dialogs on app startup unless necessary. Save route and transient state with SavedStateHandle and durable progress in Room. Test process death, rotation, background/foreground, notification deep links and Android predictive back. Result route reads committed result and never executes completion again. Invalid route or missing session shows recovery action rather than crash.
+
+============================================================================
+SECTION 30 OF 90 — SHARED PUZZLE ENGINE CONTRACTS
+============================================================================
+
+Define immutable PuzzleDefinition, PuzzleSession, GameAction, GameEvent, GameResult and Mode enum. Each engine implements initialState(definition), reduce(state, action), validate(definition), isComplete and score. Return typed rejection reasons (invalid word, already found, selection incomplete, expired). Use injected monotonic clock for elapsed duration and seeded deterministic RNG for generation. Persist schema version, seed, content checksum and ordered action sequence where useful. UI sends intents and renders state, never decides valid answers or grants rewards. Engine should have no Android imports. Define invariant tests and replay test for each mode. Reject corrupt definitions before starting; provide replacement puzzle without punishment. Use immutable collections or defensive copies.
+
+============================================================================
+SECTION 31 OF 90 — DICTIONARY AND LICENSED CONTENT
+============================================================================
+
+Acquire redistributable word list with explicit license and attribution. Do not assume arbitrary online dictionaries are reusable. Include curated launch vocabulary with provenance; normalize using Locale.ROOT and documented Unicode rules, distinguish allowed guesses from answer candidates. English default; exclude offensive, slurs, explicit terms and proper nouns in general answers unless a curated theme allows them. Maintain difficulty scores based on word frequency and length where licensed data available. Separate spelling variants and avoid duplicate normalizations. Build deterministic trie or compact lookup; memory-map or lazily load if needed. Provide source import script, content manifest and license notices. If full dictionary unavailable, ship only a verified locally authored starter pack in debug and mark production content gate blocked.
+
+============================================================================
+SECTION 32 OF 90 — WORD CONNECT GENERATION AND INTERACTION
+============================================================================
+
+Choose letter multiset from anchor word; enumerate dictionary words via trie/backtracking respecting multiplicity, select required answers by difficulty, build connected crossword layout using intersection search and bounded retries. Ensure no accidental adjacent unmodelled words and no overlap conflict. Store cells, entries, answer IDs, wheel tiles and bonus candidates. Swipe hit testing uses tile ID, segment intersection for fast motion, one selection per tile and optional immediate backtracking to previous tile. On release submit normalized word; duplicate required or bonus words give feedback but no reward. Shuffle changes positions only. Hints reveal deterministic eligible cell. Example letters T,R,E,E,F allow TREE, REEF, FREE, FEET, FRET; validate against actual dictionary. Test repeated E, overshoot, cancel, invalid paths, shuffled wheel and accessibility tap mode.
+
+============================================================================
+SECTION 33 OF 90 — WORD GUESS SCORING AND GENERATION
+============================================================================
+
+Select valid solution from curated answer set by seed and length; accept dictionary guesses of exact length. First pass marks exact position and decrements remaining solution letter counts; second pass marks present only if remaining count >0, otherwise absent. Keyboard state precedence correct > present > absent > unknown. Example solution APPLE and guess ALLEY: A exact, first L present, second L absent, E present, Y absent. Six attempts for five letters; other lengths use documented configuration. Invalid guesses do not consume attempts. On final miss reveal solution and definition if licensed, preserve result. Hints reveal a valid letter or position, ranked mode prohibits. Test repeated letters, case normalization, length, win on last attempt, keyboard precedence, process restore and no guess after terminal state.
+
+============================================================================
+SECTION 34 OF 90 — WORD SEARCH CONSTRUCTION AND SELECTION
+============================================================================
+
+Create bounded NxN grid using seeded placement of target words across eight straight directions, allow same-letter intersections, reject conflicts. Sort longest first; backtrack or restart when capacity exceeded. Fill gaps from weighted letters and scan for accidental offensive terms and unintended duplicate target occurrences; if duplicates allowed, explicitly record all valid paths. Store canonical coordinates and normalize reverse paths. Gesture snaps to one of eight directions with threshold, preview path and commit only on release. Tap endpoints and accessible cell navigation alternative. Found words remain highlighted with distinct pattern/colour. Optional timer not default for relaxation; pause when background or consent/ad activity visible. Verify grid dimensions, all target coordinates and no phantom words with property tests across seeds.
+
+============================================================================
+SECTION 35 OF 90 — CROSSWORD GENERATION AND SOLVING
+============================================================================
+
+Use clue-answer records with language, source, difficulty and reviewed status. Layout algorithm uses intersection search with matching letters, bounded backtracking, connected graph, non-overlapping same-direction entries, no unintended adjacent entries, valid start/end boundaries. Number cells row-major when starting across/down entries; clue IDs independent from displayed number. Store explicit coordinate sequence and answer length. Validate every open cell belongs to at least one entry. Input advances within entry skipping filled cells if setting enabled; backspace predictable; tapping crossing toggles direction. Check cell/word is non-destructive; reveal spends hint only after validation. Completion requires every required cell correct. Test duplicate numbers across/down, shared crossing state, clue length mismatch, incomplete/wrong grid and keyboard navigation. Editorial review factual clues; no live AI answer dependence.
+
+============================================================================
+SECTION 36 OF 90 — WORD CONNECTIONS VALIDATION AND EDITORIAL FAIRNESS
+============================================================================
+
+Store four categories with four distinct normalized terms, explanation and difficulty. Shuffle deterministic initial order. Selection is an unordered set of four; submit matches exact group, removes those tiles and shows explanation. Mistake budget default four; repeated identical incorrect submission gives feedback without double penalty. One-away feedback optional and only when exactly three belong to one unsolved group. Do not reveal solutions through arbitrary hints in ranked mode. Validate 16 unique terms, exactly four groups, no duplicate IDs. Automated semantic checks cannot prove uniqueness; curate ambiguous puzzles with human review and alternatives analysis. Example categories planets, flowers, instruments, big cats are valid candidates but verify taxonomy and spelling. Test shuffle, solved group immutability, repeated submit, final mistake, restart and ordering independence.
+
+============================================================================
+SECTION 37 OF 90 — GENERATION PIPELINE AND SCALABLE CONTENT
+============================================================================
+
+Implement content compiler as command-line tool producing versioned JSON or binary bundles with manifest, schema, locale, checksums, minimum engine version and count. CI validates every bundle before publishing. Use seeded procedural generators for Connect/Search and curated answer bank for Guess; Crossword/Connections may require editorial approval. Store generated candidates separately from approved published records. AI optional server-side for clue drafts or category candidates, never mandatory at runtime. Validate against dictionary and structural constraints, flag ambiguity and sensitive content, budget API calls, cache results and audit approvals. Do not advertise literally infinite unique puzzles when finite combinations may repeat; provide replayable generated content and avoid recent repeats. Include a launch target of at least 100 validated puzzles per mode, with actual counts reported; do not fake count or quality review. Provide smaller verified packs if blocked and document gap.
+
+============================================================================
+SECTION 38 OF 90 — PROGRESSION, DIFFICULTY AND ADVENTURE
+============================================================================
+
+Define chapter manifest with stable node IDs, mode, seed, prerequisites, difficulty and reward version. Starting chapters teach each mechanic with explicit tutorial and no paid hint requirement. Increase wheel size, word lengths, grid dimensions, clue complexity and semantic ambiguity gradually. Use measured performance to suggest difficulty, not secretly alter ranked challenges. XP thresholds monotonic and bounded; no pay-to-win competitive advantage. Stars based on transparent criteria, relaxed mode avoids time pressure. Unlock worlds through progress; maintain previously unlocked content even if remote configuration changes. Replay allowed but first completion grant unique. Verify all nodes reachable via graph traversal, no circular prerequisites, no impossible tutorial. Test transition between chapters, late pack update and offline unlock.
+
+============================================================================
+SECTION 39 OF 90 — DAILY CHALLENGE, STREAK AND CALENDAR
+============================================================================
+
+Use canonical UTC challenge date and server-signed/validated manifest for cloud ranking. Display user-local countdown with clear reset convention. Offline bundled daily challenge may be played; mark unverified until sync and avoid double claim. Streak counts consecutive canonical dates with first valid completion; no manipulative notification or loss pressure. Store last awarded day, timezone display setting and grace rules explicitly. Clock rollback or daylight-saving cannot create rewards. Archive practice distinct from current competition. Test midnight UTC, local offset, missed day, device clock tampering, concurrent completion and server unavailable. Provide optional reminders only after notification permission and user opt-in.
+
+============================================================================
+SECTION 40 OF 90 — MARATHON AND FAIR LEADERBOARD
+============================================================================
+
+Define marathon as one puzzle per mode, five stage IDs, fixed daily seed for ranked and separate practice seed. Timer measures active play consistently; specify ranked background rule (invalidate or count elapsed) and disclose before starting. Ranked sessions disallow paid hints and ad second chances; relaxed practice may use them. Server verifies challenge ID, solution/actions where feasible, timing bounds, version and idempotency; never trust raw client score. Use deterministic tie ordering, pagination and own rank. Pseudonym moderation, report flow and opt-out; no exact location or personal contact info. If server verification unavailable, hide global leaderboard and show local personal best honestly. Test forged score, replay, multiple devices and network retry.
+
+============================================================================
+SECTION 41 OF 90 — LOCAL PERSISTENCE SCHEMA AND MIGRATIONS
+============================================================================
+
+Room entities: PuzzleDefinitionEntity(id,mode,locale,version,checksum,payload), SessionEntity(id,puzzleId,stateJson,status,revision,updatedAt), CompletionEntity(id,sessionId,mode,score,firstCompletion), WalletLedgerEntity(eventId,kind,delta,origin,status), AchievementEntity(id,progress,unlockedAt), SyncOutboxEntity(id,kind,payload,attempts,nextAttempt), EntitlementCacheEntity(productId,state,expiry,lastVerified). Define foreign keys/indexes where appropriate; use transactions for session completion and reward. DataStore stores preference flags, onboarding version, theme, audio levels and consent UI state (SDK remains authoritative for consent). Never destructive migration in production. Export schema and write migration tests. Use bounded queries and paging; avoid storing secrets in preferences. Test corrupt payload recovery and database full error with user-visible retry.
+
+============================================================================
+SECTION 42 OF 90 — OFFLINE-FIRST SYNC AND CONFLICT RULES
+============================================================================
+
+Offline practice must never require auth, network, ads or Play services. Cache approved puzzles and save every meaningful action atomically. Use durable outbox with stable operation IDs, exponential backoff and network constraints; WorkManager unique work per account. Merge completions as set union, best scores by verified rule, settings by explicit last-write semantics, wallet through server ledger not last-write-wins. Anonymous local IDs map to cloud UID after optional linking; do not overwrite an existing account without conflict dialog. Separate local earned practice currency from verified cloud paid/reward currency if necessary; disclose availability. Never allow offline spending of paid cloud balance that cannot be reconciled safely; keep free practice hints available. Test airplane mode, killed worker, duplicate event, concurrent devices, auth change mid-sync and clock skew.
+
+============================================================================
+SECTION 43 OF 90 — AUTHENTICATION AND ACCOUNT LIFECYCLE
+============================================================================
+
+Start with local guest identity without Firebase calls; enable optional Firebase anonymous/Google sign-in for cloud features via current supported Credential Manager/Firebase integration. Link anonymous to permanent account when appropriate; handle credential already in use with explicit merge choice. Verify ID token on backend; App Check is separate from authentication. No password collection unless owner explicitly requests another provider. Sign-out cancels account-specific workers, clears sensitive caches and preserves appropriate local guest data without exposing another account. Provide in-app account deletion and external deletion URL if required; revoke tokens, delete or anonymize data under documented retention policy, explain subscription cancellation is separate. Test guest offline, failed sign-in, account switch, deletion and token expiry.
+
+============================================================================
+SECTION 44 OF 90 — FIRESTORE DESIGN AND RULES
+============================================================================
+
+Suggested collections /users/{uid}/profile, /users/{uid}/progress/{id}, /users/{uid}/ledger/{eventId}, /users/{uid}/entitlements/{id}, /puzzlePacks/{id}, /dailyChallenges/{date}, /leaderboards/{challenge}/entries/{uid}, /adminAudit/{id}. Default deny. User can read own private records; allow only whitelisted editable profile fields with type and length checks; server owns ledger, verified scores, entitlements, puzzle publishing and reward amounts. Public read only approved content and opted-in sanitized rankings. Use custom claims for admin but verify server side every action. Test rules with emulator for cross-user read/write, unauthenticated access, malformed profile, forged wallet, admin role and denied unpublished content. Index actual query patterns and document costs. Avoid personal data in public documents.
+
+============================================================================
+SECTION 45 OF 90 — CLOUD FUNCTIONS API AND RELIABILITY
+============================================================================
+
+Use TypeScript strict mode and runtime validation, callable endpoints where appropriate, HTTPS endpoint for AdMob SSV, Pub/Sub for Play RTDN. Functions: syncProgress, submitVerifiedResult, getDailyManifest, createRewardIntent, verifyPlayPurchase, reconcileEntitlements, deleteAccount, adminPublishPack, adminUpdateEconomy. Validate auth, App Check where appropriate, request size, schema, rate limits, idempotency key and server time. Use Firestore transactions for ledger and entitlement grants. External API retry only when safe; log structured correlation ID without secrets. Store service credentials in Secret Manager or managed identity, least privilege. Configure regions based on owner choice and user latency; document costs and retention. Emulator integration tests cover retries, timeouts, invalid inputs, concurrency and permission failures. Never deploy to production without explicit owner configuration and approval.
+
+============================================================================
+SECTION 46 OF 90 — COIN LEDGER AND ECONOMY INVARIANTS
+============================================================================
+
+One visible coin currency at launch; no gems unless explicitly approved. Use integer quantities, bounds, unique event IDs and immutable audit ledger. Sources: first completion, bonus word first discovery, daily reward, achievement, verified ad and verified purchase. Sinks: hints and optional cosmetic items. Starting values provisional: 100 starter coins, 10 completion, 2 bonus word (cap per level), 50 rewarded ad, hint costs 25–100. Remote config cannot alter already promised reward or transaction. Balance = sum committed credits minus debits; nonnegative. Server owns cloud paid balance, local offline earned balance has explicit reconciliation rules. Do not store only a mutable balance; atomically update cached balance and ledger. Test concurrent spending, duplicate completion, integer overflow, insufficient funds, rollback, sync conflict and refund adjustment. Avoid paid randomized chests.
+
+============================================================================
+SECTION 47 OF 90 — HINT SYSTEM AND ANTI-FRUSTRATION
+============================================================================
+
+Define mode-specific HintType with eligibility, preview, cost and deterministic effect: Connect reveal cell/word, Guess reveal known position, Search highlight start or full path, Crossword reveal cell/entry, Connections show one valid pair or category clue. Always check session active and useful hint exists before spending; debit and state mutation in same local transaction or cloud idempotent operation. Never charge on no-op, repeated tap or cancellation. If ad reward supplies hint, preserve exact promised effect and allow claim when pending verification completes. No ranked hints. Free tutorial hints and accessible difficulty settings; no forced purchase. Test all modes for terminal state, exhausted hints, insufficient balance, race and restart.
+
+============================================================================
+SECTION 48 OF 90 — ADMOB INTEGRATION ARCHITECTURE
+============================================================================
+
+Implement AdGateway abstraction with loadRewarded, showRewarded, loadInterstitial, showInterstitial, dispose and observable availability. Use one current supported Google Mobile Ads SDK track consistently; do not mix legacy and next-gen APIs. Select documented stable track and record dependency. Manifest AdMob application ID via variant placeholders; official test rewarded/interstitial units from matching SDK docs. Never request real ads in local/debug. Initialise only when UMP permits requests; use application context for load and valid resumed Activity for show. Hold at most bounded loaded ads; expire according to SDK docs; clear reference before/after show to prevent reuse. Call SDK on required thread; lifecycle cancellation and no Activity leak. Handle no fill, network, internal errors, timeouts without blocking gameplay. Retry with bounded backoff, no aggressive request loops. Log placement and outcome without user identifiers. Do not place ads near accidental clicks.
+
+============================================================================
+SECTION 49 OF 90 — REWARDED ADS LIFECYCLE AND SERVER VERIFICATION
+============================================================================
+
+Offer explicit action: Watch optional ad for 50 coins / hint / double result, with exact reward and cancel. State machine Idle -> Loading -> Ready -> Showing -> EarnedPending -> Granted or Failed/Unavailable. SDK dismissal alone never grants. For verified cloud economy create server reward intent bound to uid, placement, reward, nonce, expiry and session/result ID; pass opaque custom_data to SSV. Verify SSV signature over original encoded query per Google documentation with trusted public keys, key rotation/cache, timestamp, expected ad unit and transaction ID uniqueness. Treat query fields as untrusted before verification. Transactionally consume intent and grant once. Client earned callback shows pending and refreshes ledger; no double grant if SSV arrives first. Handle delayed verification, duplicate callback, incorrect signature, mismatched amount, expired intent and reconciliation. Do not send email or personal data as custom_data. Local debug uses explicit simulated test reward only; production no unverified paid currency. If SSV not configured, disable cloud reward or use explicitly documented low-risk policy approved by owner. Test lifecycle ordering and replay.
+
+============================================================================
+SECTION 50 OF 90 — INTERSTITIAL ADS AND PLAYER EXPERIENCE
+============================================================================
+
+Default interstitial policy conservative: after natural completed-level transitions only, first several levels ad-free, minimum cooldown e.g. 180 seconds and at most three per session (provisional configurable values). Never show on launch, exit, active gameplay, hint confirmation, purchase flow, after a rewarded ad immediately, or unexpected navigation. Do not delay next puzzle if ad unavailable; skip. Premium removes forced ads; rewarded ads remain optional if player chooses. Remote kill switch and caps enforced locally and fetched safely. Use no banners on puzzle boards by default. Respect applicable Google Play ads policies, audience rules and current SDK guidance. Test timing, premium, offline, cooldown persisted across recreation, consent changes and no Activity resumed.
+
+============================================================================
+SECTION 51 OF 90 — CONSENT, PRIVACY AND AGE CONSIDERATIONS
+============================================================================
+
+Use Google UMP consent information update at app launch as documented; show required form when available, request ads only when canRequestAds is true, provide privacy options entry point when required. Handle errors conservatively using SDK permitted state, never invent consent. Debug geography only in test builds. Owner must choose target audience and verify Families policy if children are included; configure age-related flags and ad content restrictions correctly, no behavioural targeting of children. Do not collect unnecessary identifiers, precise location, contacts or microphone. Analytics and crash collection configured consistent with consent and privacy law; separate optional settings where required. Draft privacy policy, data inventory, retention and deletion instructions; actual published URL required before release. Test UMP accept/decline, offline, reset debug, privacy options, under-age configuration and no ads prior to eligibility.
+
+============================================================================
+SECTION 52 OF 90 — GOOGLE PLAY BILLING PRODUCT CATALOG
+============================================================================
+
+Use native Play Billing library current supported stable version; pin and check deadline before upload. Suggested product IDs coins_500, coins_1500, coins_5000, coins_12000, coins_30000 (consumable), remove_forced_ads (nonconsumable), wordverse_plus (subscription with base plan). IDs are provisional, do not create live products without owner. Query ProductDetails and display localized actual price, currency, offer eligibility, billing period. Do not hardcode displayed prices or fake products in release. Handle product unavailable and billing disconnected, use bounded reconnect. Launch billing only from user tap and resumed Activity; no automatic purchase. Provide restore/query purchases on start, foreground and explicit action. Test using Play internal track license testers and test payment instruments, not real purchases. Owner must configure merchant and payout eligibility.
+
+============================================================================
+SECTION 53 OF 90 — PURCHASE VERIFICATION AND ENTITLEMENT LIFECYCLE
+============================================================================
+
+On purchase update handle OK, USER_CANCELED, PENDING, errors. Pending grants nothing until PURCHASED. Send purchase token, product ID and account mapping to backend over authenticated channel; server uses Google Play Developer API to check package, product, state, quantity, account and entitlement. Never trust client price or quantity. Persist unique token/order grant atomically; acknowledge nonconsumables/subscriptions or consume consumables after durable grant; retry acknowledgement safely within Play deadline. Handle multiple quantity if enabled, restore, process death, duplicates, refunds and chargebacks. RTDN triggers authoritative API requery, not blind entitlement updates; periodic reconciliation. Subscription status includes active, grace, hold, paused, expired and cancellation with remaining access as authoritative API indicates. Verify real-time entitlement before removing forced ads where network available, cache safely for offline with documented grace. Test pending->purchased, duplicate token, account mismatch, API outage, refund and expiry. Never expose purchase tokens in logs.
+
+============================================================================
+SECTION 54 OF 90 — SHOP AND PREMIUM USER EXPERIENCE
+============================================================================
+
+Show localized product price from Billing, coin quantity, clear recurring terms and manage subscription link. Disable buy while launch in progress, restore on return, distinguish pending from success. Show actual entitlement and subscription benefits, no deceptive countdown, preselected purchase or false discount. Remove-forced-ads purchase permanent unless refunded; Plus subscription benefit ends when entitlement expires. Avoid double-selling benefit by explaining overlap. Premium daily bonus server idempotent, exclusive content does not block normal play. Provide support path for unresolved purchase with safe correlation code. Test cancellation, offline browsing, product unavailable, switching accounts, accessibility and large text.
+
+============================================================================
+SECTION 55 OF 90 — AUDIO PRODUCTION AND ASSET PIPELINE
+============================================================================
+
+Create original or properly licensed audio assets: tap, letter select, deselect, invalid, word accepted, bonus, puzzle complete, coin tick, hint reveal, group solved, wrong guess, level unlock, achievement and quiet ambience loops per world. Use original synthesized tones if art/audio resources unavailable, not copied music. Generate WAV masters and compressed runtime assets where supported; normalize consistent perceived loudness, avoid clipping, trim silence, short SFX 40–500ms, celebration up to 1.5s. Loop ambience seamlessly with fade. Use SoundPool for preloaded low-latency effects and Media3 for music/ambience. Separate SFX and music volumes, mute immediately, use AudioAttributes appropriate for game, respect audio focus and background lifecycle. Avoid sudden loud sounds; no microphone. Include asset manifest and test missing file fallback. Measure actual latency on device when available.
+
+============================================================================
+SECTION 56 OF 90 — HAPTICS AND SYNCHRONIZED FEEDBACK ENGINE
+============================================================================
+
+Define FeedbackEvent(id, kind, sessionId, monotonicTime, intensity) emitted exactly once on accepted state transition. FeedbackCoordinator dispatches visual, SFX and haptic from same event, not recomposition. Use View.performHapticFeedback/Compose supported haptic types for standard taps, VibratorManager/VibrationEffect for richer effects when supported and permission declared. Check hardware and amplitude capability; fallback to standard feedback, never crash if no vibrator. Respect system haptic preference and in-app toggle; no vibration when background, muted haptics or accessibility setting requires. Use short gentle patterns: select 8–15ms, accepted word 20–35ms, invalid two short pulses, completion three restrained pulses; tune on devices, do not claim exact timing guaranteed. Coordinate animation start on frame and sound/haptic dispatch within same event; target onset skew <=50ms on tested hardware, report measured or unverified. Rate-limit drag haptics, cancel stale celebration when leaving route. Test duplicate event, rapid swipe, disabled channels, process restart and ad lifecycle.
+
+============================================================================
+SECTION 57 OF 90 — ANIMATION AND MOTION SYSTEM
+============================================================================
+
+Create motion tokens: tap 80–120ms, tile selection 120ms, tile reveal 180–240ms, screen transition 200–300ms, celebration 600–1200ms. Use Compose animate* APIs, Animatable, transition and Canvas; avoid allocating particles each frame. Swipes draw smooth trail using sampled points and tile centers; correct letters pop subtly; guess tiles flip with accessible state update; word search highlights grow along path; groups collapse into solved bands; crossword reveal fades. Coin animation follows committed wallet event, not grant source; aggregate ticks to avoid noise. Reduce motion setting plus system animator scale; replace movement with static highlight, no flashing. Keep input responsive during transitions and allow skip celebration. Stop infinite decorative animations offscreen/background. Test recomposition, low-end device frame timing, animation interruption and reduced motion.
+
+============================================================================
+SECTION 58 OF 90 — PERFORMANCE BUDGETS AND RENDERING
+============================================================================
+
+Target smooth 60fps on representative midrange device, allow 90/120Hz where supported without assuming fixed frame time. Use Macrobenchmark for cold/warm start, scrolling and gameplay; JankStats or platform metrics where appropriate. Set provisional goals cold start <=2.5s on named test device, p95 gameplay frame <=16.7ms at 60Hz, no main-thread disk/network, reasonable memory and compressed assets. Record actual device/API/build and results; do not claim pass without measurement. Use baseline profiles if supported, R8 release shrink, resource shrink, lazy lists, remember stable derived state, off-main generation and image decode. Limit background bitmap sizes and particle counts; cancel work on lifecycle. Stress 100 level transitions and long session; monitor memory leaks and ANRs. Optimize measured bottlenecks rather than speculative complexity.
+
+============================================================================
+SECTION 59 OF 90 — ACCESSIBILITY AND LOCALIZATION
+============================================================================
+
+Provide TalkBack semantics for each tile (letter, row/column, selected, correctness), group labels and clue direction. Do not announce every drag frame; announce meaningful selection and result. Colour never sole indicator: use symbols, patterns and text legend. Keyboard/tap alternatives for swipes and drag, support switch access and physical keyboard. Respect font scaling, contrast, reduced motion, sound/haptic preferences and optional timer disable. Use string resources and plurals, locale-aware number/price formatting, no concatenated translatable sentences. English first; prepare RTL layout and separate dictionary normalization per locale, no automatic translation of puzzle answers. Verify at 1x and 2x font scale, TalkBack, dark/high contrast, RTL preview, tablet and narrow screens. Provide accessible privacy and purchase disclosures.
+
+============================================================================
+SECTION 60 OF 90 — ANALYTICS, CRASH REPORTS AND REMOTE CONFIGURATION
+============================================================================
+
+Define allowlisted events: mode_open, puzzle_start, puzzle_complete, puzzle_abandon, hint_used, ad_offer, ad_show, ad_reward_verified, purchase_flow_result, onboarding_complete, daily_complete. Parameters mode, difficulty bucket, elapsed bucket, app version, placement and result; no raw words typed, emails, tokens, exact location or unreviewed free text. Consent-aware collection; debug analytics separated. Crashlytics records non-sensitive breadcrumbs, sanitized error context, no swallowing fatal errors. Remote Config controls ad caps, reward policy version, feature flags, maintenance and content manifests; local defaults valid offline and bounded server values. Never remotely enable unimplemented code or bypass consent. Define dashboards retention D1/D7/D30, completion rate, ad impressions, verified purchases, crash-free sessions; no fabricated metrics. Test schema and disabled analytics behavior.
+
+============================================================================
+SECTION 61 OF 90 — ADMIN AND CONTENT OPERATIONS
+============================================================================
+
+Implement minimal protected admin console or documented CLI plus Firebase emulator for launch, not a fake UI. Admin actions: upload candidate packs, validate, approve/publish version, rollback manifest, schedule daily puzzle, edit bounded economy config, disable ad placement, inspect aggregate metrics and audit log. Use custom claims and server checks; no public admin signup. Separate content editor and publisher role where possible; require confirmation for destructive operations. Do not expose purchase tokens or personal data; audit actor, action, old/new version and timestamp. Support dry-run and rollback. If web console added use accessible responsive UI and authenticated API; no client-side admin secret. Test unauthorized action, invalid bundle, rollback and audit completeness.
+
+============================================================================
+SECTION 62 OF 90 — SECURITY THREAT MODEL
+============================================================================
+
+Model malicious client, rooted device, replayed ad callback, forged purchase, modified clock, tampered content pack, abusive leaderboard, account takeover, compromised admin and cost abuse. Trust server for paid currency/entitlements and ranked scores; local practice can be tampered with and is not proof of rank. App Check Play Integrity for supported Firebase resources, first monitor before enforce; debug provider only in debug. TLS, least privilege, input validation, rate limit, transaction idempotency, content checksum/signature where relevant, safe logs. No secrets in APK or repository. Dependency scan and review exported components, intent filters, backups and network security config. Document residual risks; do not market anti-cheat as perfect. Test direct API attempts and Firestore rules bypass attempts with emulator.
+
+============================================================================
+SECTION 63 OF 90 — ERROR HANDLING, LOGGING AND DEBUGGING
+============================================================================
+
+Use typed domain errors and user-friendly recovery actions. Distinguish offline, unavailable service, invalid input, pending verification, corrupted save, billing error and unknown failure. Do not show raw stack traces to players. Log structured tags with correlation ID, mode and non-sensitive state; debug verbose logs gated by build type. Add debug-only diagnostics screen with seed, puzzle validator, current session revision, outbox count, fake clock, test ad status, feedback preview and reset local test data confirmation. Release excludes diagnostics and fake services. Fix root causes, no blanket try/catch, Thread.sleep on main, suppressed lint or ignored tests to obtain green build. Document known warnings and why acceptable. Use StrictMode in debug for disk/network misuse. Test exception paths and recovery.
+
+============================================================================
+SECTION 64 OF 90 — UNIT AND PROPERTY TESTING
+============================================================================
+
+Use JVM tests for pure engines and repositories, deterministic seeds, fake clock and coroutine test scheduler. For every mode test valid/invalid input, terminal state, repeated action, persistence round-trip and randomized generation. Run at least 1000 seeds for structural validators where feasible, report seed range and failures. Property invariants: no duplicate wheel tile, guess counts obey solution, search target coordinates exact, crossword intersections agree, connections groups partition terms. Test economy idempotency, overflow, concurrency, hint transaction, progression graph, UTC streak and ranking rules. Use fixtures authored independently of algorithm to avoid tautological tests. Record actual test counts. No network required for unit tests; flaky tests are defects to investigate.
+
+============================================================================
+SECTION 65 OF 90 — INTEGRATION AND INSTRUMENTATION TESTS
+============================================================================
+
+Use Room migration tests, Compose UI tests, Firebase emulator rules/functions tests, fake ad/billing adapters only in test builds. Cover home navigation, five mode solve paths, pause/restart, hints, completion reward, settings persistence, onboarding skip, offline first launch, cloud merge, billing pending and reward verification. Instrumentation on emulator API min supported, current stable and representative large screen. Test rotation, process death via adb, background, font scale, TalkBack manual audit and network toggling. Test real SDK using official test ad IDs and Play license tester internal track separately; cannot substitute fake tests for production integration. Capture screenshots and logs in test artifacts without personal data. Report skipped tests with reasons and exact commands to rerun.
+
+============================================================================
+SECTION 66 OF 90 — CI, BUILD REPRODUCIBILITY AND DEPENDENCY HYGIENE
+============================================================================
+
+Commit Gradle wrapper and version catalog, lock dependency versions where practical, document JDK/SDK setup. CI on pull request runs unit tests, lint, debug assemble, content validation, backend typecheck/lint/test and rules tests. Instrumentation in emulator job if runner supports; release bundle job only with authorized secure signing config. Cache Gradle appropriately, never cache secrets. Example commands adjust to actual variants: ./gradlew test lint assembleLocalDebug; ./gradlew connectedLocalDebugAndroidTest; ./gradlew bundleProductionRelease; npm ci && npm run lint && npm run build && npm test in backend/functions. Verify tasks exist before claiming. Use git diff and git status; no unrelated files, generated binaries only in release artifact storage. Record commit SHA and build fingerprint.
+
+============================================================================
+SECTION 67 OF 90 — GOOGLE PLAY RELEASE PREPARATION
+============================================================================
+
+Owner creates Play Console app, confirms package ID, developer identity and merchant payout eligibility; choose app category Game/Puzzle, content rating, target audience, ads declaration, data safety, privacy policy, account deletion URL where required, app access instructions and country distribution. Verify current target API, billing library deadline, testing requirements for account type and app bundle rules using official Play docs at release time. Generate signed AAB using owner-controlled upload key, Play App Signing; do not expose keystore password or generate permanent credentials without agreement. Prepare 512px icon, feature graphic, real gameplay screenshots, short/full description and localized listings; verify current size rules. Do not use misleading concept screenshots as actual gameplay. Internal test, closed test if required, staged rollout with monitoring and rollback plan. No automatic publication.
+
+============================================================================
+SECTION 68 OF 90 — OWNER SETUP: FIREBASE AND GOOGLE SERVICES
+============================================================================
+
+Create separate Firebase staging and production projects; register exact application IDs and SHA fingerprints for supported auth. Download environment google-services.json into documented variant path; enable chosen auth, Firestore, Functions, App Check, Remote Config, Analytics and Crashlytics only as needed. Configure emulator for local. Set IAM least privilege, billing budget alerts and quotas; choose location before provisioning. Deploy rules/indexes/functions only after emulator tests and owner authorization. Configure Play Integrity App Check and monitor metrics before enforcement. Set secret values via Secret Manager, never paste into source or prompt. Verify account deletion, privacy policy and retention. Provide docs/OWNER_SETUP.md with exact console steps and values placeholders. If no project credentials, local game must still run; mark cloud integration not live-tested.
+
+============================================================================
+SECTION 69 OF 90 — OWNER SETUP: ADMOB AND BILLING
+============================================================================
+
+In AdMob create Android app with exact package, obtain application ID and rewarded/interstitial unit IDs, configure UMP privacy messages and SSV callback URL after backend deployment. Store IDs in production variant config, official test IDs in debug only. Set app-ads.txt at developer website if required, verify app readiness and policy status. In Play Console create products and subscription base plan, set localized prices and activate only after implementation verified. Link Play Developer API access via managed service account with minimal necessary permissions; configure RTDN topic and subscription. Add license testers, upload internal AAB, test purchases and restoration using Play-installed build. Production IDs, console accounts, payout verification, legal docs and signing key are owner dependencies; Codex must not fabricate them or request sensitive secrets in chat.
+
+============================================================================
+SECTION 70 OF 90 — RELEASE ACCEPTANCE AND FINAL HANDOFF
+============================================================================
+
+Required evidence: actual runnable source, README, build instructions, local debug APK if environment permits, production AAB only if configured, screenshots from running app, content counts/validation report, tests with command/exit status, known issues, security rules tests, asset licenses, privacy/data inventory, owner setup, changelog and release checklist. P0 acceptance: all five modes playable offline, correct win/loss, persistent resume, transactional rewards, responsive screens, settings effective, no screenshot-as-UI, no crashes in executed smoke tests. P1 acceptance: real staging cloud sync, AdMob test ads, SSV test callback, Play test purchase verification, consent flow and ranking validation. Production gate: signed bundle, owner config, policy declarations, device tests and approval. Mark each PASS/FAIL/BLOCKED/NOT RUN with evidence. Do not claim zero bugs or store approval. Finish with exact remaining actions and next command, not a sales pitch.
+
+============================================================================
+SECTION 71 OF 90 — OFFICIAL REFERENCE REGISTER
+============================================================================
+
+Consult current official docs at implementation time and record exact versions and access dates. Android architecture: https://developer.android.com/topic/architecture/recommendations ; adaptive Compose: https://developer.android.com/develop/adaptive-apps ; haptics: https://developer.android.com/develop/ui/views/haptics ; audio: https://developer.android.com/media ; Google Mobile Ads rewarded: https://developers.google.com/admob/android/rewarded ; test ads: https://developers.google.com/admob/android/test-ads ; UMP: https://developers.google.com/admob/android/privacy ; SSV: https://developers.google.com/admob/android/ssv ; Play Billing: https://developer.android.com/google/play/billing/integrate ; backend: https://developer.android.com/google/play/billing/backend ; release notes: https://developer.android.com/google/play/billing/release-notes ; Firebase App Check: https://firebase.google.com/docs/app-check ; Android anonymous auth: https://firebase.google.com/docs/auth/android/anonymous-auth ; security checklist: https://firebase.google.com/support/guides/security-checklist ; Play policies: https://play.google.com/about/developer-content-policy/ . Prefer these over outdated tutorials; adapt links for selected SDK track. No invented versions or credentials.
+
+============================================================================
+SECTION 72 OF 90 — INPUT ARBITRATION AND GESTURE LIFECYCLE
+============================================================================
+
+Use pointer IDs and cancel selection on second pointer, system gesture, navigation or focus loss. Convert coordinates to board-local space after resizing. Define touch slop, segment hit testing and no selection through overlays. Provide tap alternative. Test fast diagonal swipes, finger leaving board, multi-touch and interrupted gestures.
+
+============================================================================
+SECTION 73 OF 90 — GAME SESSION STATE MACHINE
+============================================================================
+
+States NEW, ACTIVE, PAUSED, COMPLETED, FAILED, ABANDONED. Only reducer transitions; persist revision and terminal result atomically. Pause timer when appropriate, prevent terminal actions and duplicate completion. Test every illegal transition and restart from each persisted state.
+
+============================================================================
+SECTION 74 OF 90 — NOTIFICATIONS AND REMINDERS
+============================================================================
+
+Optional daily reminder with explicit permission, local time scheduling and quiet hours. WorkManager for inexact reminders; no exact alarm permission without need. Deep link to daily route, deduplicate reminders and cancel on opt-out. No misleading urgency or loss claims. Test permission denied and timezone change.
+
+============================================================================
+SECTION 75 OF 90 — CONTENT DOWNLOAD AND CACHE INTEGRITY
+============================================================================
+
+Download approved packs over HTTPS, validate manifest and checksum before atomic rename, retain previous version until successful migration. Bound disk usage and allow delete optional packs without deleting progress. Handle partial download, low storage and incompatible version. No loading wall for bundled starter content.
+
+============================================================================
+SECTION 76 OF 90 — ASSET QUALITY AND APP SIZE
+============================================================================
+
+Use vector icons for controls, raster scenery at appropriate density, WebP backgrounds, avoid shipping duplicate references. Generate adaptive icon foreground/background and monochrome icon where supported. Audit APK Analyzer and compressed download size; report measured values, not guesses. Test missing asset fallback.
+
+============================================================================
+SECTION 77 OF 90 — TIMER AND LIFECYCLE CORRECTNESS
+============================================================================
+
+Inject elapsedRealtime for active timers, wall clock only for calendar identity. Persist elapsed base and pause marker, do not count background in relaxed mode. Ranked rules explicitly handle background. Test process death, clock jump, long pause, screen off and ad overlay.
+
+============================================================================
+SECTION 78 OF 90 — RESULT SCORING AND STATISTICS
+============================================================================
+
+Define score formula per mode with bounded integers and version; record attempts, words, hints, active time, completions and difficulty. Practice stats separate from verified ranking. Aggregate from committed events not UI. Test replay, sync merge, division by zero and migrated historical results.
+
+============================================================================
+SECTION 79 OF 90 — ACHIEVEMENTS AND REWARDS CATALOGUE
+============================================================================
+
+Stable IDs for first win each mode, ten wins, five-mode marathon, streak milestones, vocabulary exploration and no-hint solve. Derive progress from durable events, unlock atomically once. Avoid reward loops and fabricated achievements. Test historical backfill and simultaneous unlock.
+
+============================================================================
+SECTION 80 OF 90 — THEMES AND COSMETIC UNLOCKS
+============================================================================
+
+World themes are independent of puzzle correctness; apply palette and scenery without affecting accessibility. Unlock via progression or explicit coin purchase with preview and confirmation. Restore owned cosmetics; no randomized paid cosmetics. Test dark mode, missing theme and reduced motion.
+
+============================================================================
+SECTION 81 OF 90 — SUPPORT, FAQ AND RECOVERY
+============================================================================
+
+Provide help per mode, privacy, purchases pending, restore, offline sync and account deletion. Support email/URL owner configured; do not invent contact. Export safe diagnostics only on user request with preview, no tokens or personal data. Test support links absent and offline fallback.
+
+============================================================================
+SECTION 82 OF 90 — DEVICE COMPATIBILITY MATRIX
+============================================================================
+
+Test API 26 minimum if selected, intermediate and latest stable, small phone, large phone, tablet/foldable, low RAM, 60/120Hz, no vibrator, no Google Play services. Record actual device/emulator identifiers and outcomes. Graceful degradation for unavailable ads/billing/auth; core offline always works.
+
+============================================================================
+SECTION 83 OF 90 — NETWORK COST AND BACKEND BUDGET
+============================================================================
+
+Estimate reads/writes per daily player, content downloads, Functions invocations, SSV and billing verification; set quotas, budget alerts and pagination. Cache immutable packs and avoid per-frame writes. Use batched sync and avoid N+1. Report assumptions and actual load test separately.
+
+============================================================================
+SECTION 84 OF 90 — DATA RETENTION AND BACKUP
+============================================================================
+
+Define retention for progress, ledger audit, analytics, crash reports and deleted accounts with owner/legal review. Minimize personal data. Backup server data according to owner plan, test restore in staging. Exclude sensitive local caches from backup where appropriate. Never silently restore another account data.
+
+============================================================================
+SECTION 85 OF 90 — RELEASE OBSERVABILITY AND INCIDENT RESPONSE
+============================================================================
+
+Define severity levels, crash/ANR alert thresholds, ad reward failure and purchase reconciliation alerts. Provide kill switches for ads, purchases or affected content without disabling offline play. Rollback content manifest and staged rollout; document incident owner and user communication. Test remote config invalid fallback.
+
+============================================================================
+SECTION 86 OF 90 — INSTALLATION AND FIRST-RUN SMOKE SCRIPT
+============================================================================
+
+Install the actual local debug APK with adb install -r, launch the declared launcher activity, inspect logcat for fatal exceptions and execute one solve in every mode. Record device serial redacted, OS version, build SHA, screenshots, and results. Verify a fresh install and an upgrade preserving local progress. If adb is unavailable mark NOT RUN and provide commands.
+
+============================================================================
+SECTION 87 OF 90 — FEEDBACK CUE ACCEPTANCE MATRIX
+============================================================================
+
+Test touch select, deselect, valid word, invalid word, bonus, hint, completion and coin events individually. Verify visual, sound and haptic output map to the same event identifier and do not replay on rotation. Record latency using high-speed video or suitable instrumentation if available; never claim physical synchronization from a JVM test alone.
+
+============================================================================
+SECTION 88 OF 90 — CONTENT EDITORIAL RELEASE CHECKLIST
+============================================================================
+
+Sample every difficulty tier and each themed pack. Review definitions, spelling, sensitive content, factual clues and alternative groupings. Record reviewer status and rejected candidate reasons. Prevent unreviewed AI content from entering production packs. Verify license file and manifest against distributed assets.
+
+============================================================================
+SECTION 89 OF 90 — FINAL OWNER HANDOVER AND SECRETS AUDIT
+============================================================================
+
+Inspect git history and tracked files for private keys, service accounts, purchase tokens and production secrets. List required environment variables without values, identify console configuration owners, and verify README commands from a clean checkout. Report every unresolved blocker and classify launch impact.
+
+============================================================================
+SECTION 90 OF 90 — FINAL CODEX EXECUTION INSTRUCTION
+============================================================================
+
+Begin immediately by inspecting repository and references, then create status tracker and implement the first vertical slice. Continue through remaining phases in dependency order. When blocked by credentials, use explicit debug adapters and document owner actions; never stop all work. At end report files changed, commands executed, test evidence, unresolved defects and exact build/run instructions. Do not merely restate this prompt.
